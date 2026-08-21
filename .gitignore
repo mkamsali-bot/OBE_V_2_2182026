@@ -23,5 +23,9 @@ Thumbs.db
 
 # Generated folders (optional)
 reports/
+<<<<<<< HEAD
 uploads/
 error.log
+=======
+uploads/
+>>>>>>> 4521dfd9574fac4873ccf4386e6614d1ad940a37

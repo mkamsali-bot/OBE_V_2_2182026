@@ -27,6 +27,7 @@ from modules.marks_upload import router as marks_upload_router
 # ---------------------------------------------------------
 initialize_database()
 
+<<<<<<< HEAD
 from starlette.middleware.sessions import SessionMiddleware
 
 app = FastAPI()
@@ -38,6 +39,12 @@ app.add_middleware(
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
+=======
+app = FastAPI(title="OBE Analytics Pro")
+
+# Static Files & Templates
+app.mount("/static", StaticFiles(directory="static"), name="static")
+>>>>>>> 4521dfd9574fac4873ccf4386e6614d1ad940a37
 templates = Jinja2Templates(directory="templates")
 
 # Include Routers
