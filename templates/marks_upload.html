@@ -1,0 +1,645 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- ==========================================
+         PAGE HEADER
+    =========================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold text-primary mb-1">
+                Marks Upload
+            </h2>
+
+            <p class="text-muted mb-0">
+                Upload student assessment marks through Excel
+            </p>
+
+        </div>
+
+        <div>
+
+            <a href="/masters"
+               class="btn btn-outline-secondary">
+
+                ← Back to Masters
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         COURSE SELECTION
+    =========================================== -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-primary text-white">
+
+            <strong>
+                Step 1 : Select Course
+            </strong>
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="get"
+                  action="/marks/course">
+
+                <div class="row">
+
+                    <div class="col-md-8">
+
+                        <label class="form-label fw-semibold">
+
+                            Course
+
+                        </label>
+
+                        <select
+                            class="form-select"
+                            name="course_id"
+                            onchange="this.form.submit()"
+                            required>
+
+                            <option value="">
+                                -- Select Course --
+                            </option>
+
+                            {% for course in courses %}
+
+                            <option
+                                value="{{ course.id }}"
+                                {% if selected_course and selected_course.id == course.id %}
+                                selected
+                                {% endif %}>
+
+                                {{ course.course_code }}
+                                -
+                                {{ course.course_name }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        {% if selected_course %}
+
+                        <label class="form-label fw-semibold">
+
+                            Course Type
+
+                        </label>
+
+                        <div>
+
+                            <span class="badge bg-success fs-6">
+
+                                {{ course_type }}
+
+                            </span>
+
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+        <!-- ==========================================
+         STEP 2 : ASSESSMENT PATTERN
+    =========================================== -->
+
+    {% if selected_course %}
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-success text-white">
+
+            <strong>
+                Step 2 : Assessment Pattern
+            </strong>
+
+        </div>
+
+        <div class="card-body">
+
+            <p class="fw-semibold mb-3">
+
+                Assessment components for
+                <strong>
+                    {{ selected_course.course_code }}
+                </strong>
+
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                {% for component in components %}
+
+                <span class="badge bg-primary fs-6 px-3 py-2">
+
+                    {{ component }}
+
+                </span>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         EXCEL FORMAT INFORMATION
+    =========================================== -->
+
+    <div class="alert alert-info shadow-sm mb-4">
+
+        <h6 class="fw-bold">
+
+            Excel File Format
+
+        </h6>
+
+        <p class="mb-2">
+
+            The Excel file should contain the following columns:
+
+        </p>
+
+        <table class="table table-bordered table-sm">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th>Reg No.</th>
+
+                    <th>Student Name</th>
+
+                    {% for component in components %}
+
+                    <th>
+
+                        {{ component }}
+
+                    </th>
+
+                    {% endfor %}
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+
+                    <td>1RV21CS001</td>
+
+                    <td>Student Name</td>
+
+                    {% for component in components %}
+
+                    <td>0</td>
+
+                    {% endfor %}
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="mt-3">
+
+            <ul class="mb-0">
+
+                <li>
+                    Do not change the column names.
+                </li>
+
+                <li>
+                    Reg No. and Student Name are mandatory.
+                </li>
+
+                <li>
+                    Leave blank if a mark is not available.
+                </li>
+
+                <li>
+                    Enter only numeric marks.
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         DOWNLOAD TEMPLATE
+    =========================================== -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-secondary text-white">
+
+            <strong>
+
+                Step 3 : Download Excel Template
+
+            </strong>
+
+        </div>
+
+        <div class="card-body text-center">
+
+            <p>
+
+                Download the Excel template, fill in the marks,
+                and upload the completed file.
+
+            </p>
+
+            <a href="/marks/template?course_id={{ selected_course.id }}"
+               class="btn btn-success btn-lg">
+
+                📥 Download Excel Template
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+        <!-- ==========================================
+         STEP 4 : UPLOAD EXCEL
+    =========================================== -->
+
+    {% if selected_course %}
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-warning">
+
+            <strong>
+
+                Step 4 : Upload Completed Excel File
+
+            </strong>
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="post"
+                  action="/marks/validate"
+                  enctype="multipart/form-data"
+                  id="uploadForm">
+
+                <input type="hidden"
+                       name="course_id"
+                       value="{{ selected_course.id }}">
+
+                <div class="row">
+
+                    <div class="col-md-8">
+
+                        <label class="form-label fw-semibold">
+
+                            Select Excel File
+
+                        </label>
+
+                        <input
+                            type="file"
+                            class="form-control"
+                            id="marks_file"
+                            name="marks_file"
+                            accept=".xlsx,.xls"
+                            required>
+
+                        <div class="form-text">
+
+                            Supported files:
+                            .xlsx and .xls
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4 d-flex align-items-end">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100"
+                            id="validateButton">
+
+                            ✔ Validate Excel
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ==========================================
+         VALIDATION ERRORS
+    =========================================== -->
+
+    {% if validation_errors %}
+
+    <div class="card shadow-sm mb-4 border-danger">
+
+        <div class="card-header bg-danger text-white">
+
+            <strong>
+
+                Validation Errors
+
+            </strong>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="alert alert-danger mb-3">
+
+                Please correct the following errors
+                before importing.
+
+            </div>
+
+            <ul class="mb-0">
+
+                {% for error in validation_errors %}
+
+                <li>
+
+                    {{ error }}
+
+                </li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ==========================================
+         PREVIEW DATA
+    =========================================== -->
+
+    {% if preview_data %}
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-info text-white">
+
+            <strong>
+
+                Step 5 : Preview Imported Data
+
+            </strong>
+
+        </div>
+
+        <div class="card-body">
+
+            <p class="text-muted">
+
+                Review the uploaded data before
+                confirming the import.
+
+            </p>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover table-sm">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>Reg No.</th>
+
+                            <th>Student Name</th>
+
+                            {% for component in components %}
+
+                            <th>
+
+                                {{ component }}
+
+                            </th>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in preview_data %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ row.reg_no }}
+
+                            </td>
+
+                            <td>
+
+                                {{ row.student_name }}
+
+                            </td>
+
+                            {% for component in components %}
+
+                            <td>
+
+                                {{ row[component] }}
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+        <!-- ==========================================
+         STEP 6 : CONFIRM IMPORT
+    =========================================== -->
+
+    {% if preview_data %}
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-success text-white">
+
+            <strong>
+
+                Step 6 : Confirm Import
+
+            </strong>
+
+        </div>
+
+        <div class="card-body text-center">
+
+            <p class="mb-3">
+
+                Validation completed successfully.
+                Click the button below to save the marks.
+
+            </p>
+
+            <form method="post"
+                  action="/marks/import">
+
+                <input type="hidden"
+                       name="course_id"
+                       value="{{ selected_course.id }}">
+
+                <button type="submit"
+                        class="btn btn-success btn-lg">
+
+                    ✔ Confirm & Import Marks
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ==========================================
+         IMPORT SUCCESS
+    =========================================== -->
+
+    {% if imported %}
+
+    <div class="alert alert-success shadow-sm">
+
+        <h5 class="mb-2">
+
+            ✔ Marks Imported Successfully
+
+        </h5>
+
+        <p class="mb-1">
+
+            {{ message }}
+
+        </p>
+
+        {% if total_imported %}
+
+        <strong>
+
+            Total Records Imported :
+
+            {{ total_imported }}
+
+        </strong>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- ==========================================
+     PAGE SCRIPT
+=========================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const uploadForm =
+        document.getElementById("uploadForm");
+
+    const validateButton =
+        document.getElementById("validateButton");
+
+    if (uploadForm && validateButton) {
+
+        uploadForm.addEventListener("submit", function () {
+
+            validateButton.disabled = true;
+
+            validateButton.innerHTML =
+                "Validating...";
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}
